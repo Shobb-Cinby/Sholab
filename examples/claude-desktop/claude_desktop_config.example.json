@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "colab-studio": {
+      "command": "colab-studio-mcp",
+      "args": [
+        "--mode",
+        "inference",
+        "--base-url",
+        "https://studio.example.com"
+      ],
+      "env": {
+        "COLAB_STUDIO_API_KEY": "sk-colab-replace-with-your-scoped-key"
+      }
+    }
+  }
+}

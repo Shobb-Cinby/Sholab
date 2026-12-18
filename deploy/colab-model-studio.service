@@ -1,0 +1,25 @@
+[Unit]
+Description=Colab Model Studio Web Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=colabstudio
+Group=colabstudio
+WorkingDirectory=/opt/colab-model-studio/current
+EnvironmentFile=/etc/colab-model-studio/env
+Environment=PYTHONUNBUFFERED=1
+Environment=HOME=/var/lib/colab-model-studio
+ExecStart=/opt/colab-model-studio/current/.venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 39180 --proxy-headers
+MemoryMax=1G
+TasksMax=128
+KillMode=control-group
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/colab-model-studio /opt/colab-model-studio
+
+[Install]
+WantedBy=multi-user.target

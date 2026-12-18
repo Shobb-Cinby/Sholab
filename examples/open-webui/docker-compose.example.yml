@@ -1,0 +1,22 @@
+# Lightweight Open WebUI front-end connected to Colab Model Studio (/v1).
+# Keeps Open WebUI's local embedding engine light and delegates LLM inference to Studio.
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: colab-studio-open-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      OPENAI_API_BASE_URL: "http://host.docker.internal:39180/v1"
+      OPENAI_API_KEY: "${COLAB_STUDIO_API_KEY:?Set COLAB_STUDIO_API_KEY in .env}"
+      ENABLE_OLLAMA_API: "false"
+      ENABLE_RAG_WEB_SEARCH: "true"
+      RAG_WEB_SEARCH_ENGINE: "duckduckgo"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui-data:/app/backend/data
+
+volumes:
+  open-webui-data:

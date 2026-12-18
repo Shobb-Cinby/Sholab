@@ -1,0 +1,21 @@
+# Generic Caddy reverse-proxy example for Colab Model Studio + optional A2A Hub.
+# Replace studio.example.com and a2a.example.com with your own domains.
+
+studio.example.com {
+    reverse_proxy 127.0.0.1:39180 {
+        flush_interval -1
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+
+# Optional: expose an isolated Hermes colab-hub A2A v1.0 endpoint (requires A2A_PEER_TOKENS!)
+# a2a.example.com {
+#     reverse_proxy 127.0.0.1:9900 {
+#         flush_interval -1
+#         header_up Host {host}
+#         header_up X-Real-IP {remote_host}
+#         header_up X-Forwarded-Proto {scheme}
+#     }
+# }

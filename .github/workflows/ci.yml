@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-and-mcp:
+    name: Backend, Templates & MCP (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --python 3.12 --all-extras
+
+      - name: Lint with ruff
+        run: uv run --python 3.12 ruff check backend colab_templates packages/colab-studio-mcp scripts/
+
+      - name: Typecheck with mypy --strict
+        run: uv run --python 3.12 mypy --strict backend/app packages/colab-studio-mcp/colab_studio_mcp scripts/
+
+      - name: Verify Backend <-> Frontend API DTO contract
+        env:
+          PYTHONPATH: backend
+        run: uv run --python 3.12 python scripts/check_api_contract.py
+
+      - name: Verify open-source hygiene & LF endings
+        run: uv run --python 3.12 python scripts/check_open_source_hygiene.py
+
+      - name: Validate deploy shell scripts syntax
+        run: |
+          bash -n deploy/deploy.sh
+          bash -n deploy/rollback.sh
+
+      - name: Verify standalone colab-studio-mcp zero-backend import
+        env:
+          PYTHONPATH: packages/colab-studio-mcp
+        run: |
+          uv run --python 3.12 python -c "
+          from colab_studio_mcp.client import StudioApiClient, StudioMcpConfig
+          from colab_studio_mcp.server import McpServer
+          inf = McpServer(StudioApiClient(StudioMcpConfig(mode='inference', api_key='sk-colab-ci-test')))
+          adm = McpServer(StudioApiClient(StudioMcpConfig(mode='admin', admin_username='op', admin_password='pw')))
+          assert len(inf.tool_names) == 12, f'expected 12 inference tools, got {len(inf.tool_names)}'
+          assert len(adm.tool_names) == 30, f'expected 30 admin tools, got {len(adm.tool_names)}'
+          print(f'Standalone MCP verified: inference={len(inf.tool_names)}, admin={len(adm.tool_names)}')
+          "
+
+      - name: Run pytest suite
+        run: uv run --python 3.12 pytest -v --tb=short backend/tests/
+
+  frontend:
+    name: Frontend Typecheck & Build (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Production Vite build
+        working-directory: frontend
+        run: npm run build

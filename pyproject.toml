@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "colab-model-studio"
+version = "0.1.0"
+description = "Sholab (Colab Model Studio) - OpenAI-compatible multi-model GPU studio, MCP server, and workflow orchestrator backed by Google Colab runtimes"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12,<3.14"
+keywords = [
+    "google-colab",
+    "gpu",
+    "llm",
+    "comfyui",
+    "tts",
+    "openai-compatible",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "httpx>=0.28",
+    "sse-starlette>=2.2",
+    "aiosqlite>=0.20",
+    "python-multipart>=0.0.20",
+]
+
+[project.urls]
+Homepage = "https://github.com/Shobb-Cinby/Sholab"
+Repository = "https://github.com/Shobb-Cinby/Sholab"
+Issues = "https://github.com/Shobb-Cinby/Sholab/issues"
+Security = "https://github.com/Shobb-Cinby/Sholab/security/policy"
+
+[project.optional-dependencies]
+linux-runtime = [
+    "google-colab-cli>=0.8.0; sys_platform != 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "mypy>=1.14",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/app"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend", "packages/colab-studio-mcp"]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["backend", "packages/colab-studio-mcp"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = ["backend", "packages/colab-studio-mcp"]
+explicit_package_bases = true
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["sse_starlette", "sse_starlette.*"]
+ignore_missing_imports = true

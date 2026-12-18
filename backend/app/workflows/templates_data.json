@@ -1,0 +1,3193 @@
+[
+  {
+    "id": "tpl-t2i-compare",
+    "name": "文生图双路对比",
+    "description": "使用同一提示词并行生成两路不同种子图像，并在对比舞台中并排检验细节与构图。",
+    "category": "compare",
+    "spec": {
+      "tags": [
+        "builtin",
+        "t2i",
+        "compare"
+      ],
+      "nodes": [
+        {
+          "id": "prompt",
+          "type": "input_text",
+          "label": "提示词输入",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "img_a",
+          "type": "generate_image",
+          "label": "图像分支 A",
+          "position": {
+            "x": 320.0,
+            "y": 80.0
+          },
+          "model_id": "flux2-klein-4b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.prompt}}",
+            "size": "{{inputs.size}}",
+            "seed": "{{inputs.seed}}",
+            "seed_offset": 0
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "img_b",
+          "type": "generate_image",
+          "label": "图像分支 B (偏移种子)",
+          "position": {
+            "x": 320.0,
+            "y": 280.0
+          },
+          "model_id": "flux2-klein-4b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.prompt}}",
+            "size": "{{inputs.size}}",
+            "seed": "{{inputs.seed}}",
+            "seed_offset": 1000
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "cmp",
+          "type": "compare",
+          "label": "双路图像对比",
+          "position": {
+            "x": 640.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "输出汇总",
+          "position": {
+            "x": 920.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-prompt-a",
+          "source": "prompt",
+          "source_handle": "output",
+          "target": "img_a",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-prompt-b",
+          "source": "prompt",
+          "source_handle": "output",
+          "target": "img_b",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-a-cmp",
+          "source": "img_a",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_a"
+        },
+        {
+          "id": "e-b-cmp",
+          "source": "img_b",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_b"
+        },
+        {
+          "id": "e-cmp-out",
+          "source": "cmp",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "prompt",
+          "label": "画面提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述主体、光线、构图与质感...",
+          "options": []
+        },
+        {
+          "key": "size",
+          "label": "输出分辨率",
+          "type": "select",
+          "required": false,
+          "default": "1024x1024",
+          "placeholder": null,
+          "options": [
+            "1024x1024",
+            "1280x720",
+            "720x1280"
+          ]
+        },
+        {
+          "key": "seed",
+          "label": "基准随机种子",
+          "type": "number",
+          "required": false,
+          "default": 42,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-i2i-remix",
+    "name": "参考图重绘与风格迭代",
+    "description": "基于参考图与提示词执行图生图重绘，并在对比舞台中对照原图与重绘结果。",
+    "category": "image",
+    "spec": {
+      "tags": [
+        "builtin",
+        "i2i",
+        "compare"
+      ],
+      "nodes": [
+        {
+          "id": "ref_image",
+          "type": "input_asset",
+          "label": "参考图输入",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "ref_image",
+            "asset_kind": "image"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "prompt",
+          "type": "input_text",
+          "label": "重绘提示词",
+          "position": {
+            "x": 40.0,
+            "y": 260.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "remix",
+          "type": "generate_image",
+          "label": "参考图重绘",
+          "position": {
+            "x": 340.0,
+            "y": 180.0
+          },
+          "model_id": "flux2-klein-4b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.prompt}}",
+            "denoise": "{{inputs.denoise}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "cmp",
+          "type": "compare",
+          "label": "原图 vs 重绘对比",
+          "position": {
+            "x": 640.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "输出汇总",
+          "position": {
+            "x": 920.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-ref-remix",
+          "source": "ref_image",
+          "source_handle": "output",
+          "target": "remix",
+          "target_handle": "image"
+        },
+        {
+          "id": "e-prompt-remix",
+          "source": "prompt",
+          "source_handle": "output",
+          "target": "remix",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-ref-cmp",
+          "source": "ref_image",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_a"
+        },
+        {
+          "id": "e-remix-cmp",
+          "source": "remix",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_b"
+        },
+        {
+          "id": "e-cmp-out",
+          "source": "cmp",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "ref_image",
+          "label": "参考图像资产",
+          "type": "asset_image",
+          "required": true,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "prompt",
+          "label": "风格与重绘提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述目标风格、材质或光影变化...",
+          "options": []
+        },
+        {
+          "key": "denoise",
+          "label": "重绘强度",
+          "type": "number",
+          "required": false,
+          "default": 0.65,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-t2i-to-i2v",
+    "name": "文生图转图生视频",
+    "description": "先生成高质感关键帧，再以关键帧作为首帧条件驱动视频模型生成动态镜头。",
+    "category": "video",
+    "spec": {
+      "tags": [
+        "builtin",
+        "t2i",
+        "i2v"
+      ],
+      "nodes": [
+        {
+          "id": "image_prompt",
+          "type": "input_text",
+          "label": "关键帧提示词",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "image_prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "motion_prompt",
+          "type": "input_text",
+          "label": "动态镜头提示词",
+          "position": {
+            "x": 40.0,
+            "y": 260.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "motion_prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "keyframe",
+          "type": "generate_image",
+          "label": "生成关键帧",
+          "position": {
+            "x": 340.0,
+            "y": 100.0
+          },
+          "model_id": "flux2-klein-4b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.image_prompt}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "video",
+          "type": "generate_video",
+          "label": "图生视频",
+          "position": {
+            "x": 640.0,
+            "y": 180.0
+          },
+          "model_id": "wan-2.2-5b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.motion_prompt}}",
+            "duration_sec": "{{inputs.duration_sec}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "输出视频",
+          "position": {
+            "x": 920.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-ip-kf",
+          "source": "image_prompt",
+          "source_handle": "output",
+          "target": "keyframe",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-kf-vid",
+          "source": "keyframe",
+          "source_handle": "output",
+          "target": "video",
+          "target_handle": "image"
+        },
+        {
+          "id": "e-mp-vid",
+          "source": "motion_prompt",
+          "source_handle": "output",
+          "target": "video",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-vid-out",
+          "source": "video",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "image_prompt",
+          "label": "关键帧画面提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述首帧静态构图与主体...",
+          "options": []
+        },
+        {
+          "key": "motion_prompt",
+          "label": "镜头运动提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述推拉摇移与主体动态...",
+          "options": []
+        },
+        {
+          "key": "duration_sec",
+          "label": "视频时长 (秒)",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-av-narrated-short",
+    "name": "端到端图文音视短片",
+    "description": "并行执行关键帧转视频与旁白语音合成，最终由服务端 FFmpeg 自动封装为带音轨的 MP4 短片。",
+    "category": "av_pipeline",
+    "spec": {
+      "tags": [
+        "builtin",
+        "av_pipeline",
+        "ffmpeg"
+      ],
+      "nodes": [
+        {
+          "id": "visual_prompt",
+          "type": "input_text",
+          "label": "画面提示词",
+          "position": {
+            "x": 40.0,
+            "y": 60.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "visual_prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "motion_prompt",
+          "type": "input_text",
+          "label": "动态提示词",
+          "position": {
+            "x": 40.0,
+            "y": 190.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "motion_prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "narration_text",
+          "type": "input_text",
+          "label": "旁白文本",
+          "position": {
+            "x": 40.0,
+            "y": 340.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "narration_text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "keyframe",
+          "type": "generate_image",
+          "label": "关键帧生成",
+          "position": {
+            "x": 320.0,
+            "y": 80.0
+          },
+          "model_id": "flux2-klein-4b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.visual_prompt}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "silent_video",
+          "type": "generate_video",
+          "label": "无声视频生成",
+          "position": {
+            "x": 600.0,
+            "y": 120.0
+          },
+          "model_id": "wan-2.2-5b",
+          "runtime_id": null,
+          "params": {
+            "prompt": "{{inputs.motion_prompt}}",
+            "duration_sec": "{{inputs.duration_sec}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "voiceover",
+          "type": "generate_audio",
+          "label": "旁白语音合成",
+          "position": {
+            "x": 460.0,
+            "y": 340.0
+          },
+          "model_id": "kokoro-82m",
+          "runtime_id": null,
+          "params": {
+            "text": "{{inputs.narration_text}}",
+            "voice": "{{inputs.voice}}",
+            "response_format": "wav"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "final_mux",
+          "type": "av_mux",
+          "label": "FFmpeg 音画合成",
+          "position": {
+            "x": 880.0,
+            "y": 220.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "mux_mode": "shortest"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "成片输出",
+          "position": {
+            "x": 1140.0,
+            "y": 220.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-vp-kf",
+          "source": "visual_prompt",
+          "source_handle": "output",
+          "target": "keyframe",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-kf-sv",
+          "source": "keyframe",
+          "source_handle": "output",
+          "target": "silent_video",
+          "target_handle": "image"
+        },
+        {
+          "id": "e-mp-sv",
+          "source": "motion_prompt",
+          "source_handle": "output",
+          "target": "silent_video",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-nt-vo",
+          "source": "narration_text",
+          "source_handle": "output",
+          "target": "voiceover",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-sv-mux",
+          "source": "silent_video",
+          "source_handle": "output",
+          "target": "final_mux",
+          "target_handle": "video"
+        },
+        {
+          "id": "e-vo-mux",
+          "source": "voiceover",
+          "source_handle": "output",
+          "target": "final_mux",
+          "target_handle": "audio"
+        },
+        {
+          "id": "e-mux-out",
+          "source": "final_mux",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "visual_prompt",
+          "label": "关键帧画面提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述静态首帧的构图、场景与光线...",
+          "options": []
+        },
+        {
+          "key": "motion_prompt",
+          "label": "视频动态提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "描述画面中的动态与镜头运动...",
+          "options": []
+        },
+        {
+          "key": "narration_text",
+          "label": "旁白配音文案",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "输入需要合成的旁白解说内容...",
+          "options": []
+        },
+        {
+          "key": "voice",
+          "label": "旁白音色",
+          "type": "text",
+          "required": false,
+          "default": "af_heart",
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "duration_sec",
+          "label": "视频时长 (秒)",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-custom-comfy-api",
+    "name": "自定义 ComfyUI API 封装器",
+    "description": "导入任意 ComfyUI Export (API) JSON 图，并通过声明式参数绑定将其封装为稳定可复用的工作流。",
+    "category": "comfy_api",
+    "spec": {
+      "tags": [
+        "builtin",
+        "comfy_api",
+        "custom"
+      ],
+      "nodes": [
+        {
+          "id": "prompt",
+          "type": "input_text",
+          "label": "正向提示词",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "ref_image",
+          "type": "input_asset",
+          "label": "可选参考图",
+          "position": {
+            "x": 40.0,
+            "y": 260.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "ref_image",
+            "asset_kind": "image"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "comfy_step",
+          "type": "custom_comfy_api",
+          "label": "ComfyUI API 节点",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": {
+            "4": {
+              "class_type": "CheckpointLoaderSimple",
+              "inputs": {
+                "ckpt_name": "flux2-klein-4b.safetensors"
+              }
+            },
+            "5": {
+              "class_type": "EmptyLatentImage",
+              "inputs": {
+                "width": 1024,
+                "height": 1024,
+                "batch_size": 1
+              }
+            },
+            "6": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "text": "cinematic studio lighting, sharp focus",
+                "clip": [
+                  "4",
+                  1
+                ]
+              }
+            },
+            "7": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "text": "",
+                "clip": [
+                  "4",
+                  1
+                ]
+              }
+            },
+            "3": {
+              "class_type": "KSampler",
+              "inputs": {
+                "model": [
+                  "4",
+                  0
+                ],
+                "positive": [
+                  "6",
+                  0
+                ],
+                "negative": [
+                  "7",
+                  0
+                ],
+                "latent_image": [
+                  "5",
+                  0
+                ],
+                "seed": 42,
+                "steps": 8,
+                "cfg": 1.0,
+                "sampler_name": "euler",
+                "scheduler": "simple",
+                "denoise": 1.0
+              }
+            },
+            "8": {
+              "class_type": "VAEDecode",
+              "inputs": {
+                "samples": [
+                  "3",
+                  0
+                ],
+                "vae": [
+                  "4",
+                  2
+                ]
+              }
+            },
+            "9": {
+              "class_type": "SaveImage",
+              "inputs": {
+                "images": [
+                  "8",
+                  0
+                ],
+                "filename_prefix": "custom_comfy_api"
+              }
+            },
+            "10": {
+              "class_type": "LoadImage",
+              "inputs": {
+                "image": "",
+                "upload": "image"
+              }
+            }
+          },
+          "param_bindings": {
+            "6.text": "{{inputs.prompt}}"
+          }
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "输出结果",
+          "position": {
+            "x": 740.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-prompt-comfy",
+          "source": "prompt",
+          "source_handle": "output",
+          "target": "comfy_step",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-ref-comfy",
+          "source": "ref_image",
+          "source_handle": "output",
+          "target": "comfy_step",
+          "target_handle": "image"
+        },
+        {
+          "id": "e-comfy-out",
+          "source": "comfy_step",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "prompt",
+          "label": "正向提示词",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "placeholder": "将注入到 ComfyUI 节点 6.text ...",
+          "options": []
+        },
+        {
+          "key": "ref_image",
+          "label": "可选参考图",
+          "type": "asset_image",
+          "required": false,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-ai-tipo-expand",
+    "name": "TIPO 结构化标签扩写文生图",
+    "description": "输入简短英文标签或场景短句，本地 TIPO-500M-ft 模型快速扩充完整构图标签与自然语言描述，并直连生图管线出图。",
+    "category": "comfy_api",
+    "spec": {
+      "tags": [
+        "builtin",
+        "ai_prompt",
+        "tipo",
+        "structured_prompt"
+      ],
+      "nodes": [
+        {
+          "id": "tags_in",
+          "type": "input_text",
+          "label": "简短标签输入",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "tags"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "nl_in",
+          "type": "input_text",
+          "label": "可选场景说明",
+          "position": {
+            "x": 40.0,
+            "y": 260.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "nl_prompt"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "tipo_expand",
+          "type": "custom_comfy_api",
+          "label": "TIPO 扩写 + 高清出图",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": {
+            "20": {
+              "class_type": "TIPO",
+              "inputs": {
+                "tags": "alpine cabin by a crystal lake, golden hour sunlight, pine forest, crisp reflection, high detail",
+                "nl_prompt": "",
+                "ban_tags": "lowres, bad anatomy, watermark, text, sketch, monochrome, simple background",
+                "tipo_model": "KBlueLeaf/TIPO-500M-ft",
+                "format": "<|special|>,\n<|characters|>, <|copyrights|>,\n<|artist|>,\n\n<|general|>,\n\n<|extended|>.\n\n<|quality|>, <|meta|>, <|rating|>",
+                "width": 1024,
+                "height": 1536,
+                "temperature": 0.5,
+                "top_p": 0.95,
+                "min_p": 0.05,
+                "top_k": 80,
+                "tag_length": "long",
+                "nl_length": "long",
+                "seed": 42,
+                "device": "cuda"
+              }
+            },
+            "43": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": "You are an assistant designed to generate high-quality anime images with the highest degree of image-text alignment based on xml format textual prompts. <Prompt Start>\n{\n\"character_1\": {\n\"bbox\": [0, 0, 1000, 1000],\n\"name\": \"$character_1$\"\n},\n\"image\": {\n\"tags\": \"\n<general_tags>\n<quality>masterpiece, best quality, very awa, newest, highres, absurdres, anime style, digital illustration, detailed shading</quality>\n<tags>{user_prompt}</tags>\n</general_tags>\n\",\n\"caption\": \"{caption}\"\n}\n}",
+                "find": "{user_prompt}",
+                "replace": [
+                  "20",
+                  4
+                ]
+              }
+            },
+            "46": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": [
+                  "43",
+                  0
+                ],
+                "find": "{caption}",
+                "replace": [
+                  "20",
+                  5
+                ]
+              }
+            },
+            "30": {
+              "class_type": "UNETLoader",
+              "inputs": {
+                "unet_name": "flux1-dev-fp8.safetensors",
+                "weight_dtype": "default"
+              }
+            },
+            "32": {
+              "class_type": "ModelSamplingAuraFlow",
+              "inputs": {
+                "model": [
+                  "30",
+                  0
+                ],
+                "shift": 6.0
+              }
+            },
+            "34": {
+              "class_type": "DualCLIPLoader",
+              "inputs": {
+                "clip_name1": "gemma_3_4b_it_bf16.safetensors",
+                "clip_name2": "jina_clip_v2_bf16.safetensors",
+                "type": "flux"
+              }
+            },
+            "26": {
+              "class_type": "VAELoader",
+              "inputs": {
+                "vae_name": "ae.safetensors"
+              }
+            },
+            "31": {
+              "class_type": "EmptySD3LatentImage",
+              "inputs": {
+                "width": 1024,
+                "height": 1536,
+                "batch_size": 1
+              }
+            },
+            "53": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": [
+                  "46",
+                  0
+                ]
+              }
+            },
+            "54": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": "You are an assistant designed to generate low-quality images based on textual prompts. <Prompt Start>"
+              }
+            },
+            "3": {
+              "class_type": "KSampler",
+              "inputs": {
+                "model": [
+                  "32",
+                  0
+                ],
+                "positive": [
+                  "53",
+                  0
+                ],
+                "negative": [
+                  "54",
+                  0
+                ],
+                "latent_image": [
+                  "31",
+                  0
+                ],
+                "seed": 42,
+                "steps": 20,
+                "cfg": 5.5,
+                "sampler_name": "res_multistep",
+                "scheduler": "simple",
+                "denoise": 1.0
+              }
+            },
+            "8": {
+              "class_type": "VAEDecode",
+              "inputs": {
+                "samples": [
+                  "3",
+                  0
+                ],
+                "vae": [
+                  "26",
+                  0
+                ]
+              }
+            },
+            "9": {
+              "class_type": "SaveImage",
+              "inputs": {
+                "images": [
+                  "8",
+                  0
+                ],
+                "filename_prefix": "StudioRender_TIPO_Studio"
+              }
+            }
+          },
+          "param_bindings": {
+            "20.tags": "{{inputs.tags}}",
+            "20.nl_prompt": "{{inputs.nl_prompt}}",
+            "20.ban_tags": "{{inputs.ban_tags}}",
+            "20.width": "{{inputs.width}}",
+            "20.height": "{{inputs.height}}",
+            "20.seed": "{{inputs.seed}}",
+            "31.width": "{{inputs.width}}",
+            "31.height": "{{inputs.height}}",
+            "3.seed": "{{inputs.seed}}"
+          }
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "生成结果",
+          "position": {
+            "x": 740.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-tags-tipo",
+          "source": "tags_in",
+          "source_handle": "output",
+          "target": "tipo_expand",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-nl-tipo",
+          "source": "nl_in",
+          "source_handle": "output",
+          "target": "tipo_expand",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-tipo-out",
+          "source": "tipo_expand",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "tags",
+          "label": "核心标签 (Tags)",
+          "type": "text",
+          "required": true,
+          "default": "1girl, solo, blue hair, witch hat, glowing crystal petals, masterpiece",
+          "placeholder": "输入简短英文标签，TIPO 将自动扩写丰富细节...",
+          "options": []
+        },
+        {
+          "key": "nl_prompt",
+          "label": "可选英文场景补充（请用英文）",
+          "type": "text",
+          "required": false,
+          "default": "",
+          "placeholder": "请使用英文短句（如 lying on a cozy bed, warm bedroom, from above）；中文请用 Qwen3 模板",
+          "options": []
+        },
+        {
+          "key": "ban_tags",
+          "label": "屏蔽标签",
+          "type": "text",
+          "required": false,
+          "default": "lowres, bad anatomy, watermark, text, sketch, simple background",
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "width",
+          "label": "图像宽度",
+          "type": "number",
+          "required": false,
+          "default": 1024,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "height",
+          "label": "图像高度",
+          "type": "number",
+          "required": false,
+          "default": 1536,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "required": false,
+          "default": 42,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-ai-ref-recreate",
+    "name": "参考图视觉反推与重绘对比 (VLM + Tagger)",
+    "description": "上传参考图，本地并行提取结构化视觉标签与详尽构图光影描述，自动驱动生图模型重构画面并在对比舞台对照原图。",
+    "category": "compare",
+    "spec": {
+      "tags": [
+        "builtin",
+        "ai_prompt",
+        "caption",
+        "tagger",
+        "compare"
+      ],
+      "nodes": [
+        {
+          "id": "ref_image",
+          "type": "input_asset",
+          "label": "参考图输入",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "ref_image",
+            "asset_kind": "image"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "recreate_step",
+          "type": "custom_comfy_api",
+          "label": "视觉反推 → 风格重构",
+          "position": {
+            "x": 360.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": {
+            "10": {
+              "class_type": "LoadImage",
+              "inputs": {
+                "image": ""
+              }
+            },
+            "21": {
+              "class_type": "WD14Tagger|pysssss",
+              "inputs": {
+                "image": [
+                  "10",
+                  0
+                ],
+                "model": "wd-eva02-large-tagger-v3",
+                "threshold": 0.35,
+                "character_threshold": 0.85,
+                "replace_underscore": false,
+                "trailing_comma": false,
+                "exclude_tags": ""
+              }
+            },
+            "22": {
+              "class_type": "JC_ExtraOptions",
+              "inputs": {
+                "exclude_people_info": false,
+                "include_lighting": true,
+                "include_camera_angle": true,
+                "include_watermark": false,
+                "include_JPEG_artifacts": false,
+                "include_exif": false,
+                "exclude_sexual": false,
+                "exclude_image_resolution": false,
+                "include_aesthetic_quality": true,
+                "include_composition_style": true,
+                "exclude_text": false,
+                "specify_depth_field": true,
+                "specify_lighting_sources": true,
+                "do_not_use_ambiguous_language": true,
+                "include_nsfw": true,
+                "only_describe_most_important_elements": false,
+                "do_not_include_artist_name_or_title": false,
+                "identify_image_orientation": false,
+                "use_vulgar_slang_and_profanity": false,
+                "do_not_use_polite_euphemisms": true,
+                "include_character_age": false,
+                "include_camera_shot_type": true,
+                "exclude_mood_feeling": false,
+                "include_camera_vantage_height": false,
+                "mention_watermark": false,
+                "avoid_meta_descriptive_phrases": true,
+                "refer_character_name": false,
+                "character_name": ""
+              }
+            },
+            "23": {
+              "class_type": "JC",
+              "inputs": {
+                "image": [
+                  "10",
+                  0
+                ],
+                "model": "joycaption-beta-one",
+                "quantization": "Balanced (8-bit)",
+                "prompt_style": "Descriptive",
+                "caption_length": "any",
+                "memory_management": "Clear After Run",
+                "extra_options": [
+                  "22",
+                  0
+                ]
+              }
+            },
+            "43": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": "You are an assistant designed to generate high-quality anime images with the highest degree of image-text alignment based on xml format textual prompts. <Prompt Start>\n{\n\"character_1\": {\n\"bbox\": [0, 0, 1000, 1000],\n\"name\": \"$character_1$\"\n},\n\"image\": {\n\"tags\": \"\n<general_tags>\n<quality>masterpiece, best quality, very awa, newest, highres, absurdres, anime style, digital illustration, detailed shading</quality>\n<tags>{user_prompt}</tags>\n</general_tags>\n\",\n\"caption\": \"{caption}\"\n}\n}",
+                "find": "{user_prompt}",
+                "replace": [
+                  "21",
+                  0
+                ]
+              }
+            },
+            "46": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": [
+                  "43",
+                  0
+                ],
+                "find": "{caption}",
+                "replace": [
+                  "23",
+                  0
+                ]
+              }
+            },
+            "30": {
+              "class_type": "UNETLoader",
+              "inputs": {
+                "unet_name": "flux1-dev-fp8.safetensors",
+                "weight_dtype": "default"
+              }
+            },
+            "32": {
+              "class_type": "ModelSamplingAuraFlow",
+              "inputs": {
+                "model": [
+                  "30",
+                  0
+                ],
+                "shift": 6.0
+              }
+            },
+            "34": {
+              "class_type": "DualCLIPLoader",
+              "inputs": {
+                "clip_name1": "gemma_3_4b_it_bf16.safetensors",
+                "clip_name2": "jina_clip_v2_bf16.safetensors",
+                "type": "flux"
+              }
+            },
+            "26": {
+              "class_type": "VAELoader",
+              "inputs": {
+                "vae_name": "ae.safetensors"
+              }
+            },
+            "31": {
+              "class_type": "EmptySD3LatentImage",
+              "inputs": {
+                "width": 1024,
+                "height": 1536,
+                "batch_size": 1
+              }
+            },
+            "53": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": [
+                  "46",
+                  0
+                ]
+              }
+            },
+            "54": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": "You are an assistant designed to generate low-quality images based on textual prompts. <Prompt Start>"
+              }
+            },
+            "3": {
+              "class_type": "KSampler",
+              "inputs": {
+                "model": [
+                  "32",
+                  0
+                ],
+                "positive": [
+                  "53",
+                  0
+                ],
+                "negative": [
+                  "54",
+                  0
+                ],
+                "latent_image": [
+                  "31",
+                  0
+                ],
+                "seed": 42,
+                "steps": 20,
+                "cfg": 5.5,
+                "sampler_name": "res_multistep",
+                "scheduler": "simple",
+                "denoise": 1.0
+              }
+            },
+            "8": {
+              "class_type": "VAEDecode",
+              "inputs": {
+                "samples": [
+                  "3",
+                  0
+                ],
+                "vae": [
+                  "26",
+                  0
+                ]
+              }
+            },
+            "9": {
+              "class_type": "SaveImage",
+              "inputs": {
+                "images": [
+                  "8",
+                  0
+                ],
+                "filename_prefix": "StudioRecreate_JoyCaption_Studio"
+              }
+            }
+          },
+          "param_bindings": {
+            "10.image": "{{steps.ref_image.filename}}",
+            "31.width": "{{inputs.width}}",
+            "31.height": "{{inputs.height}}",
+            "3.seed": "{{inputs.seed}}"
+          }
+        },
+        {
+          "id": "cmp",
+          "type": "compare",
+          "label": "原图 vs AI 反推二创对比",
+          "position": {
+            "x": 700.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "输出汇总",
+          "position": {
+            "x": 980.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-ref-recreate",
+          "source": "ref_image",
+          "source_handle": "output",
+          "target": "recreate_step",
+          "target_handle": "image"
+        },
+        {
+          "id": "e-ref-cmp",
+          "source": "ref_image",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_a"
+        },
+        {
+          "id": "e-rec-cmp",
+          "source": "recreate_step",
+          "source_handle": "output",
+          "target": "cmp",
+          "target_handle": "asset_b"
+        },
+        {
+          "id": "e-cmp-out",
+          "source": "cmp",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "ref_image",
+          "label": "参考图像资产",
+          "type": "asset_image",
+          "required": true,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "width",
+          "label": "输出宽度",
+          "type": "number",
+          "required": false,
+          "default": 1024,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "height",
+          "label": "输出高度",
+          "type": "number",
+          "required": false,
+          "default": 1536,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "required": false,
+          "default": 42,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-ai-qwen-enhance",
+    "name": "多语种灵感 Qwen3 精修文生图",
+    "description": "直接输入中文或英文构想，本地 Qwen3-4B 模型自动翻译并精修为细节丰富的英文画面长描述（用完自动释放显存），驱动生图管线生成高清作品。",
+    "category": "comfy_api",
+    "spec": {
+      "tags": [
+        "builtin",
+        "ai_prompt",
+        "qwen3",
+        "prompt_enhance"
+      ],
+      "nodes": [
+        {
+          "id": "idea_in",
+          "type": "input_text",
+          "label": "中文/英文灵感",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "idea"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "qwen_enhance",
+          "type": "custom_comfy_api",
+          "label": "Qwen3 精修 + 高清出图",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": {
+            "24": {
+              "class_type": "AILab_QwenVL_PromptEnhancer",
+              "inputs": {
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "quantization": "None (FP16)",
+                "attention_mode": "sdpa",
+                "use_torch_compile": false,
+                "device": "cuda",
+                "prompt_text": "晨雾中的高山湖泊与木屋，金色阳光穿透云层，电影级光影",
+                "enhancement_style": "📝 Detailed Visual",
+                "custom_system_prompt": "Translate and expand the user's Chinese or English idea into a vivid, rich single-paragraph English visual photography and illustration caption describing subject appearance, pose, outfit, lighting, camera angle, atmosphere, and composition. Output ONLY the English caption with no preamble.",
+                "max_tokens": 384,
+                "temperature": 0.7,
+                "top_p": 0.9,
+                "repetition_penalty": 1.1,
+                "keep_model_loaded": false,
+                "seed": 42
+              }
+            },
+            "43": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": "You are an assistant designed to generate high-quality anime images with the highest degree of image-text alignment based on xml format textual prompts. <Prompt Start>\n{\n\"character_1\": {\n\"bbox\": [0, 0, 1000, 1000],\n\"name\": \"$character_1$\"\n},\n\"image\": {\n\"tags\": \"\n<general_tags>\n<quality>masterpiece, best quality, very awa, newest, highres, absurdres, anime style, digital illustration, detailed shading</quality>\n<tags>{user_prompt}</tags>\n</general_tags>\n\",\n\"caption\": \"{caption}\"\n}\n}",
+                "find": "{user_prompt}",
+                "replace": "masterpiece, best quality, absurdres, highres, detailed shading, anime style"
+              }
+            },
+            "46": {
+              "class_type": "StringReplace",
+              "inputs": {
+                "string": [
+                  "43",
+                  0
+                ],
+                "find": "{caption}",
+                "replace": [
+                  "24",
+                  0
+                ]
+              }
+            },
+            "30": {
+              "class_type": "UNETLoader",
+              "inputs": {
+                "unet_name": "flux1-dev-fp8.safetensors",
+                "weight_dtype": "default"
+              }
+            },
+            "32": {
+              "class_type": "ModelSamplingAuraFlow",
+              "inputs": {
+                "model": [
+                  "30",
+                  0
+                ],
+                "shift": 6.0
+              }
+            },
+            "34": {
+              "class_type": "DualCLIPLoader",
+              "inputs": {
+                "clip_name1": "gemma_3_4b_it_bf16.safetensors",
+                "clip_name2": "jina_clip_v2_bf16.safetensors",
+                "type": "flux"
+              }
+            },
+            "26": {
+              "class_type": "VAELoader",
+              "inputs": {
+                "vae_name": "ae.safetensors"
+              }
+            },
+            "31": {
+              "class_type": "EmptySD3LatentImage",
+              "inputs": {
+                "width": 1024,
+                "height": 1536,
+                "batch_size": 1
+              }
+            },
+            "53": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": [
+                  "46",
+                  0
+                ]
+              }
+            },
+            "54": {
+              "class_type": "CLIPTextEncode",
+              "inputs": {
+                "clip": [
+                  "34",
+                  0
+                ],
+                "text": "You are an assistant designed to generate low-quality images based on textual prompts. <Prompt Start>"
+              }
+            },
+            "3": {
+              "class_type": "KSampler",
+              "inputs": {
+                "model": [
+                  "32",
+                  0
+                ],
+                "positive": [
+                  "53",
+                  0
+                ],
+                "negative": [
+                  "54",
+                  0
+                ],
+                "latent_image": [
+                  "31",
+                  0
+                ],
+                "seed": 42,
+                "steps": 20,
+                "cfg": 5.5,
+                "sampler_name": "res_multistep",
+                "scheduler": "simple",
+                "denoise": 1.0
+              }
+            },
+            "8": {
+              "class_type": "VAEDecode",
+              "inputs": {
+                "samples": [
+                  "3",
+                  0
+                ],
+                "vae": [
+                  "26",
+                  0
+                ]
+              }
+            },
+            "9": {
+              "class_type": "SaveImage",
+              "inputs": {
+                "images": [
+                  "8",
+                  0
+                ],
+                "filename_prefix": "StudioEnhance_Qwen3_Studio"
+              }
+            }
+          },
+          "param_bindings": {
+            "24.prompt_text": "{{inputs.idea}}",
+            "24.seed": "{{inputs.seed}}",
+            "43.replace": "{{inputs.extra_tags}}",
+            "31.width": "{{inputs.width}}",
+            "31.height": "{{inputs.height}}",
+            "3.seed": "{{inputs.seed}}"
+          }
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "生成结果",
+          "position": {
+            "x": 740.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-idea-qwen",
+          "source": "idea_in",
+          "source_handle": "output",
+          "target": "qwen_enhance",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-qwen-out",
+          "source": "qwen_enhance",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "idea",
+          "label": "画面灵感（支持中文）",
+          "type": "text",
+          "required": true,
+          "default": "月光下的银发魔法少女，漂浮在发光蓝色水晶花瓣与水流漩涡之中，动态仰拍视角，电影级光影细节",
+          "placeholder": "用中文或英文写下你的画面想法...",
+          "options": []
+        },
+        {
+          "key": "extra_tags",
+          "label": "画质/风格补充标签",
+          "type": "text",
+          "required": false,
+          "default": "masterpiece, best quality, absurdres, highres, detailed shading, anime style",
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "width",
+          "label": "输出宽度",
+          "type": "number",
+          "required": false,
+          "default": 1024,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "height",
+          "label": "输出高度",
+          "type": "number",
+          "required": false,
+          "default": 1536,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "required": false,
+          "default": 42,
+          "placeholder": null,
+          "options": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-tts-multilingual-dub",
+    "name": "多语种原生音色配音 (EN/ES/DE/FR/PT/ZH)",
+    "description": "面向英语、西班牙语、德语、法语、葡萄牙语及中文的高品质配音工作流；支持原生音色或已保存的音色库 ID (voc_*)，可精细调控情感、指令与语速。",
+    "category": "audio",
+    "spec": {
+      "tags": [
+        "builtin",
+        "tts",
+        "multilingual",
+        "dubbing"
+      ],
+      "nodes": [
+        {
+          "id": "script_in",
+          "type": "input_text",
+          "label": "配音文案",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "dub_tts",
+          "type": "generate_audio",
+          "label": "多语种语音合成",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "speech",
+            "text": "{{inputs.text}}",
+            "voice": "{{inputs.voice}}",
+            "language": "{{inputs.language}}",
+            "speed": "{{inputs.speed}}",
+            "instruct": "{{inputs.instruct}}",
+            "emotion": "{{inputs.emotion}}",
+            "response_format": "{{inputs.response_format}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "配音成品",
+          "position": {
+            "x": 720.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-script-dub",
+          "source": "script_in",
+          "source_handle": "output",
+          "target": "dub_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-dub-out",
+          "source": "dub_tts",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "text",
+          "label": "配音文本（支持英/西/德/法/葡/中长文）",
+          "type": "text",
+          "required": true,
+          "default": "Welcome to Colab Model Studio. Bienvenidos a nuestra plataforma multilingüe de doblaje profesional.",
+          "placeholder": "输入要配音的英文、西班牙语、德语、法语、葡萄牙语或中文文案...",
+          "options": []
+        },
+        {
+          "key": "language",
+          "label": "目标语种",
+          "type": "select",
+          "required": false,
+          "default": "auto",
+          "placeholder": null,
+          "options": [
+            "auto",
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "voice",
+          "label": "音色标识（原生音色名或 voc_* 音色库 ID）",
+          "type": "text",
+          "required": false,
+          "default": "Ryan",
+          "placeholder": "例如 Ryan / Vivian / ef_dora / voc_xxx",
+          "options": []
+        },
+        {
+          "key": "instruct",
+          "label": "语气与风格指令（可选）",
+          "type": "text",
+          "required": false,
+          "default": "Warm, natural studio narration with clear articulation",
+          "placeholder": "例如：沉稳温暖、富有电影预告片张力",
+          "options": []
+        },
+        {
+          "key": "emotion",
+          "label": "情感标签（可选）",
+          "type": "text",
+          "required": false,
+          "default": "",
+          "placeholder": "calm / cheerful / serious",
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率 (0.5–2.0)",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "response_format",
+          "label": "输出格式",
+          "type": "select",
+          "required": false,
+          "default": "wav",
+          "placeholder": null,
+          "options": [
+            "wav",
+            "mp3"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-tts-voice-clone-dub",
+    "name": "跨语种声音克隆配音",
+    "description": "从媒资资产库选取 3–15 秒人声样本（可选填参考转写文本启用 ICL 高精度克隆），用克隆声线输出英语、西班牙语、德语、法语、葡萄牙语等任意语种配音。",
+    "category": "audio",
+    "spec": {
+      "tags": [
+        "builtin",
+        "tts",
+        "voice_clone",
+        "multilingual"
+      ],
+      "nodes": [
+        {
+          "id": "ref_audio",
+          "type": "input_asset",
+          "label": "参考人声样本",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "ref_audio",
+            "asset_kind": "audio"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "dub_text",
+          "type": "input_text",
+          "label": "目标配音台词",
+          "position": {
+            "x": 40.0,
+            "y": 260.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "clone_tts",
+          "type": "generate_audio",
+          "label": "跨语种声音克隆",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "clone",
+            "text": "{{inputs.text}}",
+            "language": "{{inputs.language}}",
+            "reference_text": "{{inputs.reference_text}}",
+            "speed": "{{inputs.speed}}",
+            "instruct": "{{inputs.instruct}}",
+            "response_format": "{{inputs.response_format}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "克隆配音成品",
+          "position": {
+            "x": 720.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-ref-clone",
+          "source": "ref_audio",
+          "source_handle": "output",
+          "target": "clone_tts",
+          "target_handle": "audio"
+        },
+        {
+          "id": "e-txt-clone",
+          "source": "dub_text",
+          "source_handle": "output",
+          "target": "clone_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-clone-out",
+          "source": "clone_tts",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "ref_audio",
+          "label": "参考人声音频资产 (3–15 秒清晰干声)",
+          "type": "asset_audio",
+          "required": true,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "reference_text",
+          "label": "参考音频原文转写（留空则自动 X-Vector/ASR）",
+          "type": "text",
+          "required": false,
+          "default": "",
+          "placeholder": "填入参考音频中说出的准确文字可显著提升音色还原度...",
+          "options": []
+        },
+        {
+          "key": "text",
+          "label": "目标配音文案",
+          "type": "text",
+          "required": true,
+          "default": "Hola, esta es una demostración de clonación de voz multilingüe con calidad de estudio.",
+          "placeholder": "输入目标语种的配音台词...",
+          "options": []
+        },
+        {
+          "key": "language",
+          "label": "目标语种",
+          "type": "select",
+          "required": false,
+          "default": "auto",
+          "placeholder": null,
+          "options": [
+            "auto",
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "instruct",
+          "label": "风格微调指令（可选）",
+          "type": "text",
+          "required": false,
+          "default": "",
+          "placeholder": "例如：语气舒缓自然，略带微笑",
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "response_format",
+          "label": "输出格式",
+          "type": "select",
+          "required": false,
+          "default": "wav",
+          "placeholder": null,
+          "options": [
+            "wav",
+            "mp3"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-tts-voice-design",
+    "name": "文生自定义音色配音 (Voice Design)",
+    "description": "无需参考音频，直接用自然语言描述性别、年龄、音色质感、口音与情绪，实时捏出专属角色声线并输出多语种配音（支持 Qwen3-TTS / VoxCPM2 / OmniVoice）。",
+    "category": "audio",
+    "spec": {
+      "tags": [
+        "builtin",
+        "tts",
+        "voice_design",
+        "multilingual"
+      ],
+      "nodes": [
+        {
+          "id": "text_in",
+          "type": "input_text",
+          "label": "配音台词",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "design_tts",
+          "type": "generate_audio",
+          "label": "文生音色合成",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "design",
+            "text": "{{inputs.text}}",
+            "voice_description": "{{inputs.voice_description}}",
+            "language": "{{inputs.language}}",
+            "speed": "{{inputs.speed}}",
+            "response_format": "{{inputs.response_format}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "定制音色音频",
+          "position": {
+            "x": 720.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-t-des",
+          "source": "text_in",
+          "source_handle": "output",
+          "target": "design_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-des-out",
+          "source": "design_tts",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "voice_description",
+          "label": "音色人设描述 (Voice Description)",
+          "type": "text",
+          "required": true,
+          "default": "A warm, articulate middle-aged male documentary narrator with a deep magnetic baritone, calm pacing, studio microphone clarity.",
+          "placeholder": "描述性别、年龄、音域、口音、情绪与录音环境...",
+          "options": []
+        },
+        {
+          "key": "text",
+          "label": "配音文案",
+          "type": "text",
+          "required": true,
+          "default": "Bonjour à tous. Heute entdecken wir eine neue Generation mehrsprachiger Sprachsynthese.",
+          "placeholder": "输入要试听或正式配音的文案...",
+          "options": []
+        },
+        {
+          "key": "language",
+          "label": "目标语种",
+          "type": "select",
+          "required": false,
+          "default": "auto",
+          "placeholder": null,
+          "options": [
+            "auto",
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "response_format",
+          "label": "输出格式",
+          "type": "select",
+          "required": false,
+          "default": "wav",
+          "placeholder": null,
+          "options": [
+            "wav",
+            "mp3"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-llm-to-multilingual-dub",
+    "name": "LLM 多语种翻译改写 → 自动配音",
+    "description": "跨实例解耦串联 LLM 与 TTS：输入中文或英文原始脚本，由 LLM 自动本地化改写为地道口语化目标语种（英/西/德/法/葡），再自动驱动 TTS 合成广播级配音。",
+    "category": "audio",
+    "spec": {
+      "tags": [
+        "builtin",
+        "llm",
+        "tts",
+        "multilingual",
+        "decoupled"
+      ],
+      "nodes": [
+        {
+          "id": "source_copy",
+          "type": "input_text",
+          "label": "原始文案",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "source_text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "translate_llm",
+          "type": "generate_text",
+          "label": "LLM 口语化多语种改写",
+          "position": {
+            "x": 340.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "system_prompt": "You are a senior localization scriptwriter for voiceover dubbing. Rewrite the user's text naturally into the requested target language with smooth spoken rhythm and proper punctuation. Output ONLY the final voiceover script with no explanation.",
+            "prompt": "Target language: {{inputs.target_language}}\nTone: {{inputs.tone}}\nSource script:\n{{inputs.source_text}}",
+            "temperature": 0.5,
+            "max_tokens": 1024,
+            "strip_reasoning": true
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "dub_tts",
+          "type": "generate_audio",
+          "label": "自动多语种配音",
+          "position": {
+            "x": 680.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "speech",
+            "text": "{{steps.translate_llm.text}}",
+            "voice": "{{inputs.voice}}",
+            "language": "{{inputs.target_language}}",
+            "speed": "{{inputs.speed}}",
+            "instruct": "{{inputs.tone}}",
+            "response_format": "{{inputs.response_format}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "译制配音成品",
+          "position": {
+            "x": 980.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-src-llm",
+          "source": "source_copy",
+          "source_handle": "output",
+          "target": "translate_llm",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-llm-tts",
+          "source": "translate_llm",
+          "source_handle": "output",
+          "target": "dub_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-tts-out",
+          "source": "dub_tts",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "source_text",
+          "label": "原始文案（中文或英文）",
+          "type": "text",
+          "required": true,
+          "default": "欢迎来到我们的新品发布会。今天，我们将向全球创作者展示全新的多语种智能配音工作流。",
+          "placeholder": "输入需要译制配音的原始脚本...",
+          "options": []
+        },
+        {
+          "key": "target_language",
+          "label": "目标配音语种",
+          "type": "select",
+          "required": true,
+          "default": "es",
+          "placeholder": null,
+          "options": [
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "voice",
+          "label": "配音音色（原生名或 voc_* 克隆/LoRA ID）",
+          "type": "text",
+          "required": false,
+          "default": "Ryan",
+          "placeholder": "Ryan / Vivian / voc_xxx",
+          "options": []
+        },
+        {
+          "key": "tone",
+          "label": "播报语气",
+          "type": "text",
+          "required": false,
+          "default": "Confident, engaging product keynote delivery",
+          "placeholder": "例如：热情专业、新闻播报、温暖叙事",
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "response_format",
+          "label": "输出格式",
+          "type": "select",
+          "required": false,
+          "default": "mp3",
+          "placeholder": null,
+          "options": [
+            "wav",
+            "mp3"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-tts-dialogue-script",
+    "name": "多角色剧本配音与混音拼接",
+    "description": "按 `[角色名] 台词` 格式输入多角色对话或播客脚本，按映射表为每个角色分配不同的原生音色或自定义克隆/LoRA 音色，自动分段合成并由 FFmpeg 拼接与响度均衡。",
+    "category": "audio",
+    "spec": {
+      "tags": [
+        "builtin",
+        "tts",
+        "dialogue",
+        "podcast",
+        "multilingual"
+      ],
+      "nodes": [
+        {
+          "id": "dialogue_in",
+          "type": "input_text",
+          "label": "多角色对白剧本",
+          "position": {
+            "x": 40.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "script"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "script_tts",
+          "type": "generate_audio",
+          "label": "分角色合成与拼接",
+          "position": {
+            "x": 380.0,
+            "y": 180.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "script",
+            "text": "{{inputs.script}}",
+            "language": "{{inputs.language}}",
+            "speaker_map": "{{inputs.speaker_map}}",
+            "pause_ms": "{{inputs.pause_ms}}",
+            "speed": "{{inputs.speed}}",
+            "response_format": "{{inputs.response_format}}"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "成片播客/剧集音轨",
+          "position": {
+            "x": 720.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-dlg-tts",
+          "source": "dialogue_in",
+          "source_handle": "output",
+          "target": "script_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-st-out",
+          "source": "script_tts",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "script",
+          "label": "多角色剧本（每行格式：[角色名] 台词）",
+          "type": "text",
+          "required": true,
+          "default": "[Host] Welcome back to Global Tech Weekly! Today we are testing multilingual neural dubbing.\n[Guest] Thanks for having me! It sounds remarkably natural across English, Spanish, German, French, and Portuguese.",
+          "placeholder": "[Host] 第一句台词\n[Guest] 第二句台词",
+          "options": []
+        },
+        {
+          "key": "speaker_map",
+          "label": "角色音色映射（JSON，值支持原生音色或 voc_* ID）",
+          "type": "text",
+          "required": false,
+          "default": "{\"Host\": \"Ryan\", \"Guest\": \"Serena\"}",
+          "placeholder": "{\"Host\": \"Ryan\", \"Guest\": \"voc_xxx\"}",
+          "options": []
+        },
+        {
+          "key": "language",
+          "label": "语种",
+          "type": "select",
+          "required": false,
+          "default": "auto",
+          "placeholder": null,
+          "options": [
+            "auto",
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "pause_ms",
+          "label": "句间停顿时长 (毫秒)",
+          "type": "number",
+          "required": false,
+          "default": 320,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "response_format",
+          "label": "输出格式",
+          "type": "select",
+          "required": false,
+          "default": "mp3",
+          "placeholder": null,
+          "options": [
+            "wav",
+            "mp3"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-video-redub-multilingual",
+    "name": "视频多语种换声重配音",
+    "description": "上传或选取已有视频资产，使用原生音色、音色库克隆/LoRA 声线合成新的多语种配音，并通过 FFmpeg 替换原音轨或与原背景音混音输出新 MP4。",
+    "category": "av_pipeline",
+    "spec": {
+      "tags": [
+        "builtin",
+        "av_pipeline",
+        "tts",
+        "redub",
+        "multilingual"
+      ],
+      "nodes": [
+        {
+          "id": "src_video",
+          "type": "input_asset",
+          "label": "原视频资产",
+          "position": {
+            "x": 40.0,
+            "y": 100.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "video",
+            "asset_kind": "video"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "dub_script",
+          "type": "input_text",
+          "label": "新语种配音文案",
+          "position": {
+            "x": 40.0,
+            "y": 280.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "new_voice",
+          "type": "generate_audio",
+          "label": "多语种配音合成",
+          "position": {
+            "x": 360.0,
+            "y": 280.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "speech",
+            "text": "{{inputs.text}}",
+            "voice": "{{inputs.voice}}",
+            "language": "{{inputs.language}}",
+            "speed": "{{inputs.speed}}",
+            "instruct": "{{inputs.instruct}}",
+            "response_format": "wav"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "redub_mux",
+          "type": "av_mux",
+          "label": "FFmpeg 换声/混音封装",
+          "position": {
+            "x": 680.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "mux_mode": "shortest",
+            "audio_mix_mode": "{{inputs.audio_mix_mode}}",
+            "bgm_volume": 0.22
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "重配音视频成品",
+          "position": {
+            "x": 960.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-v-mux",
+          "source": "src_video",
+          "source_handle": "output",
+          "target": "redub_mux",
+          "target_handle": "video"
+        },
+        {
+          "id": "e-s-tts",
+          "source": "dub_script",
+          "source_handle": "output",
+          "target": "new_voice",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-tts-mux",
+          "source": "new_voice",
+          "source_handle": "output",
+          "target": "redub_mux",
+          "target_handle": "audio"
+        },
+        {
+          "id": "e-mux-out",
+          "source": "redub_mux",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "video",
+          "label": "待重配音的视频资产",
+          "type": "asset_video",
+          "required": true,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "text",
+          "label": "新配音文案",
+          "type": "text",
+          "required": true,
+          "default": "Olá! Bem-vindo à demonstração em português do nosso estúdio de vídeo e voz.",
+          "placeholder": "输入目标语种的配音稿...",
+          "options": []
+        },
+        {
+          "key": "language",
+          "label": "目标语种",
+          "type": "select",
+          "required": false,
+          "default": "auto",
+          "placeholder": null,
+          "options": [
+            "auto",
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "voice",
+          "label": "音色标识（原生名或 voc_* 克隆/LoRA 音色）",
+          "type": "text",
+          "required": false,
+          "default": "Ryan",
+          "placeholder": "Ryan / Vivian / voc_xxx",
+          "options": []
+        },
+        {
+          "key": "instruct",
+          "label": "风格指令（可选）",
+          "type": "text",
+          "required": false,
+          "default": "",
+          "placeholder": "自然流畅、匹配视频节奏",
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "audio_mix_mode",
+          "label": "音轨模式 (replace 替换 / mix_bgm 保留原低音量背景)",
+          "type": "select",
+          "required": false,
+          "default": "replace",
+          "placeholder": null,
+          "options": [
+            "replace",
+            "mix_bgm"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tpl-video-character-clone-dub",
+    "name": "影视角色多语种克隆重配音（配合采集音色库）",
+    "description": "针对从多人影视作品中采集并去背景音入库的专属角色音色（voc_* 克隆或 LoRA），由 LLM 同步翻译改写台词并保留原背景音轨（mix_bgm）完成跨语种影视配音。",
+    "category": "av_pipeline",
+    "spec": {
+      "tags": [
+        "builtin",
+        "av_pipeline",
+        "tts",
+        "voice_clone",
+        "character_dub",
+        "multilingual"
+      ],
+      "nodes": [
+        {
+          "id": "src_video",
+          "type": "input_asset",
+          "label": "原影视视频片段",
+          "position": {
+            "x": 40.0,
+            "y": 90.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "video",
+            "asset_kind": "video"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "src_lines",
+          "type": "input_text",
+          "label": "原始台词脚本",
+          "position": {
+            "x": 40.0,
+            "y": 280.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "input_key": "source_text"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "adapt_llm",
+          "type": "generate_text",
+          "label": "LLM 影视口型节奏译配",
+          "position": {
+            "x": 340.0,
+            "y": 280.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "system_prompt": "You are a film dubbing localization adapter. Translate and adapt the dialogue naturally into the target language matching spoken cadence and approximate syllable duration for lip-sync dubbing. Output ONLY the adapted dialogue.",
+            "prompt": "Target language: {{inputs.target_language}}\nCharacter tone: {{inputs.tone}}\nOriginal lines:\n{{inputs.source_text}}",
+            "temperature": 0.45,
+            "max_tokens": 1024,
+            "strip_reasoning": true
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "char_tts",
+          "type": "generate_audio",
+          "label": "角色专属音色合成 (voc_*)",
+          "position": {
+            "x": 640.0,
+            "y": 280.0
+          },
+          "model_id": "auto",
+          "runtime_id": null,
+          "params": {
+            "mode": "speech",
+            "text": "{{steps.adapt_llm.text}}",
+            "voice": "{{inputs.voice}}",
+            "language": "{{inputs.target_language}}",
+            "speed": "{{inputs.speed}}",
+            "instruct": "{{inputs.tone}}",
+            "response_format": "wav"
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "film_mux",
+          "type": "av_mux",
+          "label": "FFmpeg 保留原背景混音封装",
+          "position": {
+            "x": 940.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {
+            "mux_mode": "shortest",
+            "audio_mix_mode": "{{inputs.audio_mix_mode}}",
+            "bgm_volume": 0.28
+          },
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        },
+        {
+          "id": "output",
+          "type": "output",
+          "label": "影视多语种重配成品",
+          "position": {
+            "x": 1220.0,
+            "y": 180.0
+          },
+          "model_id": null,
+          "runtime_id": null,
+          "params": {},
+          "comfy_workflow_json": null,
+          "param_bindings": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-fv-mux",
+          "source": "src_video",
+          "source_handle": "output",
+          "target": "film_mux",
+          "target_handle": "video"
+        },
+        {
+          "id": "e-fl-llm",
+          "source": "src_lines",
+          "source_handle": "output",
+          "target": "adapt_llm",
+          "target_handle": "prompt"
+        },
+        {
+          "id": "e-llm-ctts",
+          "source": "adapt_llm",
+          "source_handle": "output",
+          "target": "char_tts",
+          "target_handle": "text"
+        },
+        {
+          "id": "e-ctts-mux",
+          "source": "char_tts",
+          "source_handle": "output",
+          "target": "film_mux",
+          "target_handle": "audio"
+        },
+        {
+          "id": "e-fmux-out",
+          "source": "film_mux",
+          "source_handle": "output",
+          "target": "output",
+          "target_handle": "input"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "video",
+          "label": "待配音影视片段资产",
+          "type": "asset_video",
+          "required": true,
+          "default": null,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "source_text",
+          "label": "原始台词（可从「影视/多人采集」复制转写）",
+          "type": "text",
+          "required": true,
+          "default": "我们不能等到天亮，整座城市都在盯着我们。",
+          "placeholder": "输入需要跨语种配音的角色台词...",
+          "options": []
+        },
+        {
+          "key": "target_language",
+          "label": "目标配音语种",
+          "type": "select",
+          "required": true,
+          "default": "es",
+          "placeholder": null,
+          "options": [
+            "en",
+            "es",
+            "de",
+            "fr",
+            "pt",
+            "it",
+            "ru",
+            "zh",
+            "ja",
+            "ko"
+          ]
+        },
+        {
+          "key": "voice",
+          "label": "采集入库的角色音色 ID (voc_* 克隆/LoRA)",
+          "type": "text",
+          "required": true,
+          "default": "Ryan",
+          "placeholder": "选择或粘贴 /voices/extract 采集入库的 voc_xxx",
+          "options": []
+        },
+        {
+          "key": "tone",
+          "label": "角色表演情绪与语气",
+          "type": "text",
+          "required": false,
+          "default": "Tense, urgent cinematic whisper-baritone",
+          "placeholder": "例如：紧张低沉、激动质疑、温暖克制",
+          "options": []
+        },
+        {
+          "key": "speed",
+          "label": "语速倍率",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "placeholder": null,
+          "options": []
+        },
+        {
+          "key": "audio_mix_mode",
+          "label": "混音模式 (mix_bgm 保留低音量原配乐 / replace 替换)",
+          "type": "select",
+          "required": false,
+          "default": "mix_bgm",
+          "placeholder": null,
+          "options": [
+            "mix_bgm",
+            "replace"
+          ]
+        }
+      ]
+    }
+  }
+]

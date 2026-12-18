@@ -1,0 +1,18 @@
+# Example Hermes Agent MCP snippet for your PRIVATE admin/operator profile.
+# 1) Create a dedicated 'operator' sub-account in Colab Model Studio Web UI.
+# 2) Save credentials to a 0600 file (e.g. ~/.hermes/colab-studio-mcp.env):
+#      COLAB_STUDIO_ADMIN_USERNAME=studio_operator
+#      COLAB_STUDIO_ADMIN_PASSWORD=replace-with-strong-password
+# 3) Install `pip install ./packages/colab-studio-mcp` (or point to scripts/colab_studio_mcp.py).
+
+mcp_servers:
+  colab-studio-admin:
+    command: colab-studio-mcp
+    args:
+      - --mode
+      - admin
+      - --base-url
+      - http://127.0.0.1:39180
+      - --env-file
+      - ~/.hermes/colab-studio-mcp.env
+    enabled: true

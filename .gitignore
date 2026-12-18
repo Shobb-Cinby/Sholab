@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local runtime, backups & test data
+data/
+.tmp/
+.stitch/
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.bak.*
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Built static assets served by backend (keep directory placeholder)
+backend/static/*
+!backend/static/.gitkeep

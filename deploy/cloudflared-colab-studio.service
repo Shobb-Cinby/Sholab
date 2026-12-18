@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloudflare Tunnel for Colab Model Studio
+After=network-online.target colab-model-studio.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=colabstudio
+Group=colabstudio
+EnvironmentFile=/etc/colab-model-studio/cf-tunnel.env
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

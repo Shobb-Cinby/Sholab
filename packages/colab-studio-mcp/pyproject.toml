@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "colab-studio-mcp"
+version = "0.1.0"
+description = "Zero-dependency MCP stdio server for Colab Model Studio (multimodal inference, workflows, GPU VRAM hot-swap, GDrive checkpoints, and Watchdog guardrails)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "google-colab",
+    "llm",
+    "comfyui",
+    "tts",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.28",
+]
+
+[project.urls]
+Homepage = "https://github.com/Shobb-Cinby/Sholab"
+Repository = "https://github.com/Shobb-Cinby/Sholab/tree/main/packages/colab-studio-mcp"
+Issues = "https://github.com/Shobb-Cinby/Sholab/issues"
+
+[project.scripts]
+colab-studio-mcp = "colab_studio_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["colab_studio_mcp"]

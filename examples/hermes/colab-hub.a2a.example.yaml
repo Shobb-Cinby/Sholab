@@ -1,0 +1,45 @@
+# Example ISOLATED Hermes profile (`hermes profile create colab-hub`) for external A2A v1.0 exposure.
+# Security baseline:
+#   - NO host terminal / file / code_execution toolsets.
+#   - Uses ONLY `--mode inference` with a SCOPED Bearer API key (physically blocked from /api/admin/*).
+#   - Uses loopback Studio /v1 as primary model + cloud fallback_providers to bridge 1-3m auto_respawn gaps.
+#   - Requires per-peer A2A tokens in profile .env: A2A_PEER_TOKENS="partner1:replace-me"
+
+model:
+  default: "your-online-colab-llm-id"
+  provider: "custom"
+  base_url: "http://127.0.0.1:39180/v1"
+  api_mode: "chat_completions"
+
+# Optional cloud fallback during Colab VM auto_respawn windows
+fallback_providers: []
+
+mcp_servers:
+  colab-studio-inference:
+    command: colab-studio-mcp
+    args:
+      - --mode
+      - inference
+      - --base-url
+      - http://127.0.0.1:39180
+      - --env-file
+      - ~/.hermes/profiles/colab-hub/colab-inference.env
+    enabled: true
+
+tool_loop_guardrails:
+  max_turns: 8
+
+gateway:
+  platforms:
+    a2a:
+      enabled: true
+      extra:
+        port: 9900
+        agent_name: "colab-hub"
+        capabilities:
+          - local_llm
+          - vision
+          - image_gen
+          - video_gen
+          - tts
+          - workflows

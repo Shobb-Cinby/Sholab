@@ -1,0 +1,10 @@
+tunnel: colab-model-studio
+credentials-file: /etc/cloudflared/colab-model-studio.json
+
+ingress:
+  - hostname: studio.example.com
+    service: http://127.0.0.1:39180
+    originRequest:
+      noHappyEyeballs: true
+      keepAliveTimeout: 90s
+  - service: http_status:404
