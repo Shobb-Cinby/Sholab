@@ -5,7 +5,7 @@
 **Turn Google Colab GPUs and Google Drive into a self-hosted, 24/7 OpenAI-compatible AI Studio, ComfyUI/TTS creative hub, and MCP-orchestrated compute fleet.**
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2F80ED.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2F80ED.svg)](LICENSE)
 [![MCP Server](https://img.shields.io/badge/MCP-30%20Tools%20%2812%20Inf%20%2B%2018%20Admin%29-3157FF)](packages/colab-studio-mcp/README.md)
 [![OpenAI API](https://img.shields.io/badge/OpenAI%20API-%2Fv1%2F*%20Compatible-10A37F)](#openai-compatible-api)
 [![Watchdog Safe](https://img.shields.io/badge/Colab%20Watchdog-Zero%20rclone%20%2F%20FUSE-16A34A)](SECURITY.md)
@@ -321,7 +321,7 @@ Sholab/
 ├── DESIGN.md / PRODUCT.md    # UI design system (Concentric Warm-Gray & Cobalt Precision v2.0) & product spec
 ├── CONTRIBUTING.md           # Developer setup, quality gates & PR guidelines
 ├── SECURITY.md               # Security architecture & vulnerability disclosure policy
-└── LICENSE                   # Apache License 2.0
+└── LICENSE                   # MIT License
 ```
 
 ---
@@ -368,4 +368,4 @@ See [SECURITY.md](SECURITY.md) for full details and vulnerability reporting.
 ## Contributing & License
 
 - Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and review active architecture invariants in [docs/TASK_BOARD.md](docs/TASK_BOARD.md).
-- Licensed under the **[Apache License 2.0](LICENSE)**.
+- Licensed under the **[MIT License](LICENSE)**.

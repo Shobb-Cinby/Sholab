@@ -119,4 +119,4 @@ Ready-to-use templates live in [`examples/`](../../examples/):
 
 ## License
 
-[Apache License 2.0](../../LICENSE)
+[MIT License](../../LICENSE)

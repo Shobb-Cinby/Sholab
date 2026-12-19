@@ -7,7 +7,7 @@ name = "colab-model-studio"
 version = "0.1.0"
 description = "Sholab (Colab Model Studio) - OpenAI-compatible multi-model GPU studio, MCP server, and workflow orchestrator backed by Google Colab runtimes"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = { text = "MIT" }
 requires-python = ">=3.12,<3.14"
 keywords = [
     "google-colab",
@@ -22,7 +22,7 @@ keywords = [
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

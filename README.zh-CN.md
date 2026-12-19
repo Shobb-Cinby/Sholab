@@ -5,7 +5,7 @@
 **将 Google Colab GPU 与 Google Drive 打造为自托管、7×24 小时可自愈的 OpenAI 兼容多模态推理工坊、ComfyUI/语音创作台与 MCP 智能体算力集群。**
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2F80ED.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2F80ED.svg)](LICENSE)
 [![MCP Server](https://img.shields.io/badge/MCP-30%20工具%20%2812%20推理%20%2B%2018%20调度%29-3157FF)](packages/colab-studio-mcp/README.md)
 [![OpenAI API](https://img.shields.io/badge/OpenAI%20API-%2Fv1%2F*%20兼容-10A37F)](#openai-兼容-api-调用)
 [![Watchdog Safe](https://img.shields.io/badge/Colab%20防风控-零%20rclone%20%2F%20FUSE-16A34A)](SECURITY.md)
@@ -321,7 +321,7 @@ Sholab/
 ├── DESIGN.md / PRODUCT.md    # 视觉设计系统（Concentric Warm-Gray & Cobalt Precision v2.0）与产品契约
 ├── CONTRIBUTING.md           # 贡献指南、开发规范与发版门禁说明
 ├── SECURITY.md               # 安全架构与漏洞披露策略
-└── LICENSE                   # Apache License 2.0 开源许可
+└── LICENSE                   # MIT License 开源许可
 ```
 
 ---
@@ -368,4 +368,4 @@ CMS_PROP_SEED=20261130 uv run --python 3.12 pytest -v backend/tests/test_propert
 ## 参与贡献与开源许可
 
 - 欢迎提交 Issue 与 Pull Request！请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 并了解 [docs/TASK_BOARD.md](docs/TASK_BOARD.md) 中的核心不变量。
-- 本项目基于 **[Apache License 2.0](LICENSE)** 协议开源。
+- 本项目基于 **[MIT License](LICENSE)** 协议开源。
